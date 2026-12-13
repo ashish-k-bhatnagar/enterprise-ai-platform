@@ -1,0 +1,4 @@
+{"id": "q1", "question": "How many active clients were onboarded last month?", "expected_route": "sql", "expected_keywords": ["SELECT", "COUNT"]}
+{"id": "q2", "question": "What does our data retention policy document say about backups?", "expected_route": "document", "expected_keywords": ["retention"]}
+{"id": "q3", "question": "Compare revenue trend between Q1 and Q2", "expected_route": "analysis", "expected_keywords": ["Q1", "Q2"]}
+{"id": "q4", "question": "What is retrieval-augmented generation?", "expected_route": "research", "expected_keywords": ["retrieval"]}
