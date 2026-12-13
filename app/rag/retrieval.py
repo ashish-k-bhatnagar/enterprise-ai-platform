@@ -1,27 +1,19 @@
-"""In-memory vector search (swap for pgvector / Vertex AI Vector Search in production)."""
-from functools import lru_cache
+# app/rag/retrieval.py
 
-import numpy as np
-
-from app.rag.reranker import Reranker
+from app.rag.ingestion import vector_store
 
 
-@lru_cache(maxsize=1)
-def _model():
-    from sentence_transformers import SentenceTransformer
-    return SentenceTransformer("all-MiniLM-L6-v2")
+def retrieve_documents(question: str, user_groups: list[str], k: int = 5):
 
+    authorized_groups = set(user_groups)
 
-class Retriever:
-    _chunks: list[dict] = []  # shared store for the demo
+    # For this demo, filtering is applied in the vector store query.
+    results = vector_store.similarity_search(
+        question,
+        k=20,
+        filter=lambda doc: bool(
+            authorized_groups.intersection(doc.metadata.get("acl_groups", []))
+        ),
+    )
 
-    def add(self, text: str, source: str) -> None:
-        vec = _model().encode(text, normalize_embeddings=True)
-        Retriever._chunks.append({"text": text, "source": source, "vec": vec})
-
-    def search(self, query: str, k: int = 5) -> list[dict]:
-        if not Retriever._chunks:
-            return []
-        q = _model().encode(query, normalize_embeddings=True)
-        scored = sorted(Retriever._chunks, key=lambda c: float(np.dot(q, c["vec"])), reverse=True)[: k * 3]
-        return Reranker().rerank(query, scored)[:k]
+    return results[:k]
